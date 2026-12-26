@@ -119,6 +119,32 @@ describe('mongoJson', () => {
     expect(result).toEqual({});
   });
 
+  test('it does not assess a comparison operator if the left node is missing', () => {
+    const astStub: Node = {
+      type: 'comparison_operator',
+      value: 'eq',
+      right: { type: 'string_value', value: 'US' },
+    } as Node;
+
+    const result = toMongoJson(astStub);
+    expect(result).toEqual({});
+  });
+
+  test('it does not assess a trim operator if the inner field is missing', () => {
+    const astStub: Node = {
+      type: 'comparison_operator',
+      value: 'eq',
+      left: {
+        type: 'unary_function',
+        value: 'trim',
+      },
+      right: { type: 'string_value', value: 'US' },
+    } as Node;
+
+    const result = toMongoJson(astStub);
+    expect(result).toEqual({});
+  });
+
   test('it formats contains operator as an unanchored $regex', () => {
     const astStub: Node = {
       type: 'comparison_operator',

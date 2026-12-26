@@ -47,8 +47,8 @@ A `justfile` at the repo root wraps all common npm scripts. Prefer `just` for lo
 
 ```sh
 just build                  # tsc across all workspaces
-just lint                   # eslint across all workspaces
-just lint-fix               # eslint --fix, then pre-commit run -a
+just lint                   # oxlint across all workspaces
+just lint-fix               # oxlint --fix, then pre-commit run -a
 just test                   # vitest run across all workspaces
 just test-mutation          # stryker (mutation testing) across all workspaces
 
@@ -77,8 +77,8 @@ npm test --workspace=packages/core         # scope any script to one package
   `as-test` for `test`, and has no mutation testing (`test:mutation` is a no-op).
 - Mutation testing (Stryker, `stryker.config.json`) enforces a 100% mutation score
   (`thresholds.break: 100`) on all non-wasm packages; CI runs it per-package.
-- ESLint config is centralized at the repo root (`eslint.config.js`); most packages invoke it via
-  `eslint -c ../../eslint.config.js` rather than defining their own.
+- Oxlint config is centralized at the repo root (`.oxlintrc.json`); workspace lint scripts invoke
+  Oxlint with that shared config.
 - CI (`.github/workflows/ci.yml`) only runs a package's checks when files under that package (or
   shared root config) changed, via path-diffing into `ci-checks.yml` (lint, build, test, mutation,
   Codacy coverage per package).

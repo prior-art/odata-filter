@@ -249,6 +249,62 @@ describe('#validate', () => {
     }
   });
 
+  test('it does not require array item constraints when items is missing', () => {
+    const astStub = {
+      type: NodeType.COMPARISON_OPERATOR,
+      value: 'in',
+      left: { type: NodeType.FIELD, value: 'country' },
+      right: { type: NodeType.ARRAY, value: ['US'] },
+    };
+
+    expect(() =>
+      validate(astStub, {
+        country: {
+          type: 'array',
+        },
+      }),
+    ).not.toThrow();
+  });
+
+  test('it ignores array item constraints for scalar values', () => {
+    const astStub = {
+      type: NodeType.COMPARISON_OPERATOR,
+      value: 'eq',
+      left: { type: NodeType.FIELD, value: 'country' },
+      right: { type: NodeType.STRING_LITERAL, value: 'US' },
+    };
+
+    expect(() =>
+      validate(astStub, {
+        country: {
+          items: {
+            enum: ['US'],
+          },
+        },
+      }),
+    ).not.toThrow();
+  });
+
+  test('it ignores array enum constraints when enum is missing', () => {
+    const astStub = {
+      type: NodeType.COMPARISON_OPERATOR,
+      value: 'in',
+      left: { type: NodeType.FIELD, value: 'country' },
+      right: { type: NodeType.ARRAY, value: ['US'] },
+    };
+
+    expect(() =>
+      validate(astStub, {
+        country: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+        },
+      }),
+    ).not.toThrow();
+  });
+
   test.each([
     [
       {
@@ -296,6 +352,36 @@ describe('#validate', () => {
     [
       {
         type: NodeType.COMPARISON_OPERATOR,
+        value: 'eq',
+        left: { type: NodeType.FIELD, value: 'country' },
+        right: { type: NodeType.STRING_LITERAL, value: 'US' },
+      },
+      {
+        country: {
+          items: {
+            const: 'US',
+          },
+        },
+      } as JsonSchema,
+    ],
+    [
+      {
+        type: NodeType.COMPARISON_OPERATOR,
+        value: 'eq',
+        left: { type: NodeType.FIELD, value: 'country' },
+        right: { type: NodeType.STRING_LITERAL, value: 'US' },
+      },
+      {
+        country: {
+          items: {
+            enum: ['US'],
+          },
+        },
+      } as JsonSchema,
+    ],
+    [
+      {
+        type: NodeType.COMPARISON_OPERATOR,
         value: 'in',
         left: { type: NodeType.FIELD, value: 'country' },
         right: { type: NodeType.ARRAY, value: ['US', 'Canada'] },
@@ -306,6 +392,19 @@ describe('#validate', () => {
           items: {
             type: 'string',
           },
+        },
+      } as JsonSchema,
+    ],
+    [
+      {
+        type: NodeType.COMPARISON_OPERATOR,
+        value: 'in',
+        left: { type: NodeType.FIELD, value: 'country' },
+        right: { type: NodeType.ARRAY, value: ['US'] },
+      },
+      {
+        country: {
+          type: 'array',
         },
       } as JsonSchema,
     ],

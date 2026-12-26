@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.stryker-tmp/**",
+    "**/reports/**",
+    "**/out/**",
+    "**/dist-renderer/**",
+    "packages/core-wasm/assembly/**"
+  ],
+  "rules": {
+  }
+}

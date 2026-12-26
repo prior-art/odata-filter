@@ -13,8 +13,6 @@
     "strictPropertyInitialization": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
-    "baseUrl": "./src",
-    "downlevelIteration": true,
     "resolveJsonModule": true
   },
   "include": ["./packages/*/src/**/*.ts"]

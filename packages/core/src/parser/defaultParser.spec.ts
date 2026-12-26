@@ -5,6 +5,12 @@ import { FilterQueryParserException } from '../exceptions';
 import { describe, test, expect } from 'vitest';
 
 describe('#defaultParser', () => {
+  test('it initializes with no tokens', () => {
+    expect(() => defaultParser.getCurrentToken()).toThrow(
+      'Token range exceeded.',
+    );
+  });
+
   test('it fetches the current token', () => {
     const tokensStub = [
       { value: '(', type: TokenType.OPEN_PAREN, pos: 0 },
