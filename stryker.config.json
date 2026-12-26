@@ -8,8 +8,7 @@
   ],
   "testRunner": "vitest",
   "coverageAnalysis": "perTest",
-  "checkers": ["typescript"],
-  "tsconfigFile": "tsconfig.json",
+  "tsconfigFile": "no-tsconfig-rewrite",
   "typescriptChecker": {
     "prioritizePerformanceOverAccuracy": true
   },

@@ -53,7 +53,7 @@ export const serializeBuilder = (state: BuilderState): string =>
             .split(',')
             .map((value) => value.trim())
             .filter(Boolean)
-            .map((value) => /^\-?\d+(?:\.\d+)?$/.test(value) ? value : `'${value.replaceAll("'", "''")}'`)
+            .map((value) => /^-?\d+(?:\.\d+)?$/.test(value) ? value : `'${value.replaceAll("'", "''")}'`)
             .join(', ')})`;
           case 'function':
             return `${fragment.value}(`;

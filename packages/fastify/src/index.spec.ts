@@ -43,7 +43,7 @@ describe('#parser', () => {
       });
     });
 
-    const { statusCode, body } = await fastify.inject({
+    const { statusCode } = await fastify.inject({
       method: 'GET',
       url: '/',
       query: {
@@ -60,7 +60,7 @@ describe('#parser', () => {
         schemaId: 'qs2',
       });
 
-      instance.get('/', async ({ query }: FastifyRequest) => {
+      instance.get('/', async () => {
         return {
           hello: 'world',
         };

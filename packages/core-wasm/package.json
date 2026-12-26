@@ -24,16 +24,14 @@
     "prebuild": "rimraf dist",
     "build": "asc assembly/index.ts --disableWarning",
     "clean": "rimraf dist node_modules coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint --fix .",
+    "lint": "oxlint --config ../../.oxlintrc.json .",
+    "lint:fix": "oxlint --config ../../.oxlintrc.json --fix .",
     "test": "as-test",
     "test:mutation": ""
   },
   "devDependencies": {
     "assemblyscript": "^0.28.21",
     "@prior-art/assemblyscript-regex": "^1.0.0",
-    "assemblyscript-unittest-framework": "^2.1.0",
-    "eslint-plugin-jsonc": "^3.4.1",
-    "typescript-eslint": "^8.66.0"
+    "assemblyscript-unittest-framework": "^2.1.0"
   }
 }
