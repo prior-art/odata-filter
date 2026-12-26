@@ -1,6 +1,6 @@
 {
   "name": "odata-filter-playground",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Electron playground for building and validating OData filter expressions.",
   "license": "MIT",
@@ -13,8 +13,8 @@
     "clean": "rimraf dist dist-renderer out node_modules reports coverage",
     "copy:preload": "copyfiles -u 1 src/preload/preload.js dist/",
     "dev": "npm run copy:preload && tsx ./scripts/dev.ts",
-    "lint": "eslint -c ../../eslint.config.js",
-    "lint:fix": "eslint -c ../../eslint.config.js --fix",
+    "lint": "oxlint --config ../../.oxlintrc.json .",
+    "lint:fix": "oxlint --config ../../.oxlintrc.json --fix .",
     "package": "electron-builder --config electron-builder.yml",
     "test": "vitest -c ../../vitest.config.ts run",
     "test:mutation": "stryker run stryker.config.json",
@@ -30,7 +30,7 @@
     "electron": "42.11.16",
     "electron-builder": "^26.0.12",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vite": "^8.0.0",
     "vitest": "^5.1.0"
   }

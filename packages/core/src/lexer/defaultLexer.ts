@@ -1,4 +1,4 @@
-import { TokenType, Lexer } from './types';
+import { TokenType, Lexer, Token } from './types';
 
 const symbolPattern = `[a-zA-Z_](?:\\/{0,1}[a-zA-Z-1-9_])*`;
 const stringPattern = `'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'`;
@@ -84,7 +84,7 @@ const defaultLexer: Lexer = {
       type: TokenType.NUMBER,
     },
   ],
-  tokens: [],
+  tokens: Array<Token>(),
   source: '',
   pos: 0,
 };

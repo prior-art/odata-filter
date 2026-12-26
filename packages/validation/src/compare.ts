@@ -1,4 +1,4 @@
-import { Node, NodeType } from '@odata-filter/core';
+import { Node } from '@odata-filter/core';
 import { Comparison } from './types';
 import { isComparison } from './predicates';
 

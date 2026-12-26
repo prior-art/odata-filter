@@ -1,6 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron';
 import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const isDevelopment = !app.isPackaged;
