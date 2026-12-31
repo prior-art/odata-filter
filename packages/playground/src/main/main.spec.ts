@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn(),
   parse: vi.fn(),
   tokenize: vi.fn(),
+  toMongoJson: vi.fn(),
+  toSqlWhere: vi.fn(),
 }));
 
 vi.mock('electron', () => ({
@@ -37,6 +39,11 @@ vi.mock('node:fs/promises', () => ({
 vi.mock('@odata-filter/core', () => ({
   parse: mocks.parse,
   tokenize: mocks.tokenize,
+}));
+
+vi.mock('@odata-filter/marshalers', () => ({
+  toMongoJson: mocks.toMongoJson,
+  toSqlWhere: mocks.toSqlWhere,
 }));
 
 const handlers = new Map<string, (...args: any[]) => unknown>();
@@ -178,5 +185,25 @@ describe('main process', () => {
     });
     expect(await invoke('odata:parse', [])).toEqual({ error: 'parse failed' });
     expect(await invoke('odata:tokenize', 'invalid')).toEqual({ error: 'tokenize failed' });
+  });
+
+  test('marshals parsed ASTs using the selected format and rejects unsupported formats', async () => {
+    await importMain();
+    const ast = { type: 'expression' };
+    mocks.toMongoJson.mockReturnValue({ name: 'Ada' });
+    mocks.toSqlWhere.mockReturnValue("name = 'Ada'");
+
+    expect(await invoke('odata:marshal', ast, 'mongo-json')).toEqual({ name: 'Ada' });
+    expect(await invoke('odata:marshal', ast, 'sql')).toBe("name = 'Ada'");
+    expect(mocks.toMongoJson).toHaveBeenCalledWith(ast);
+    expect(mocks.toSqlWhere).toHaveBeenCalledWith(ast);
+    expect(await invoke('odata:marshal', ast, 'unknown')).toEqual({
+      error: 'Unsupported marshaler format: unknown',
+    });
+
+    mocks.toMongoJson.mockImplementationOnce(() => {
+      throw new Error('marshal failed');
+    });
+    expect(await invoke('odata:marshal', ast, 'mongo-json')).toEqual({ error: 'marshal failed' });
   });
 });

@@ -159,6 +159,20 @@ textarea {
   margin-bottom: 16px;
 }
 
+.output-panel {
+  margin-bottom: 16px;
+}
+
+.output-panel .panel-heading {
+  justify-content: flex-start;
+}
+
+.output-panel label {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .panel-heading {
   align-items: center;
   justify-content: space-between;

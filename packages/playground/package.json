@@ -1,6 +1,6 @@
 {
   "name": "odata-filter-playground",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "Electron playground for building and validating OData filter expressions.",
   "license": "MIT",
@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@odata-filter/core": "^1.8.0",
+    "@odata-filter/marshalers": "^1.8.0",
     "@odata-filter/validation": "^1.1.0"
   },
   "devDependencies": {

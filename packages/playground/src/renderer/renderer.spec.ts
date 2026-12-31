@@ -38,6 +38,7 @@ const mocks = vi.hoisted(() => ({
   openFile: vi.fn(),
   tokenize: vi.fn(),
   parse: vi.fn(),
+  marshal: vi.fn(),
   appendFragment: vi.fn(),
 }));
 
@@ -73,6 +74,8 @@ const loadRenderer = async (): Promise<void> => {
     '#expression',
     '#tokens',
     '#ast',
+    '#marshaled-output',
+    '#marshaler-format',
     '#validation-status',
     '#comparison-buttons',
     '#add-field',
@@ -106,10 +109,13 @@ const loadRenderer = async (): Promise<void> => {
     odataApi: {
       tokenize: mocks.tokenize,
       parse: mocks.parse,
+      marshal: mocks.marshal,
     },
   });
   mocks.tokenize.mockResolvedValue(['token']);
   mocks.parse.mockResolvedValue({ type: 'expression' });
+  mocks.marshal.mockResolvedValue({ name: 'Ada' });
+  element('#marshaler-format').value = 'mongo-json';
   mocks.openFile.mockResolvedValue(null);
 
   await import('./renderer');
@@ -124,6 +130,14 @@ const click = async (selector: string): Promise<void> => {
     await result;
   }
   await Promise.resolve();
+};
+
+const deferred = <T>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((promiseResolve) => {
+    resolve = promiseResolve;
+  });
+  return { promise, resolve };
 };
 
 describe('renderer', () => {
@@ -281,16 +295,26 @@ describe('renderer', () => {
     expect(element('#validation-status').classList.remove).not.toHaveBeenCalledWith('');
     expect(mocks.tokenize).toHaveBeenCalledWith('age eq 21');
     expect(mocks.parse).toHaveBeenCalled();
+    expect(mocks.marshal).toHaveBeenCalledWith({ type: 'expression' }, 'mongo-json');
+    await vi.waitFor(() => expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}'));
+
+    mocks.marshal.mockResolvedValueOnce("age = 21");
+    element('#marshaler-format').value = 'sql';
+    await element('#marshaler-format').dispatch('change');
+    await vi.waitFor(() => expect(element('#marshaled-output').textContent).toBe('age = 21'));
+
     await click('#undo');
     expect(element('#expression').value).toBe('');
     expect(element('#ast').textContent).toBe('');
     expect(element('#tokens').textContent).toBe('');
+    expect(element('#marshaled-output').textContent).toBe('');
 
     mocks.parse.mockResolvedValueOnce({ error: 'parse error' });
     element('#expression').value = 'bad parse';
     await element('#expression').dispatch('input');
     await vi.waitFor(() => expect(element('#validation-status').textContent).toBe('Invalid'));
     expect(element('#validation-status').classList.add).toHaveBeenCalledWith('error');
+    expect(element('#marshaled-output').textContent).toBe('');
 
     mocks.tokenize.mockResolvedValueOnce({ error: 'token error' });
     element('#expression').value = 'bad token';
@@ -301,7 +325,138 @@ describe('renderer', () => {
     await element('#expression').dispatch('input');
     expect(element('#tokens').textContent).toBe('');
     expect(element('#ast').textContent).toBe('');
+    expect(element('#marshaled-output').textContent).toBe('');
     expect(element('#validation-status').classList.remove).toHaveBeenCalledWith('error');
+  });
+
+  test('shows marshaler errors and ignores stale refresh results', async () => {
+    await loadRenderer();
+    mocks.marshal.mockResolvedValueOnce({ error: 'marshal failed' });
+    element('#expression').value = 'bad output';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('Error: marshal failed');
+    });
+
+    let resolveOldTokenization: ((value: unknown) => void) | undefined;
+    mocks.tokenize.mockReturnValueOnce(new Promise((resolve) => {
+      resolveOldTokenization = resolve;
+    }));
+    element('#expression').value = 'old expression';
+    await element('#expression').dispatch('input');
+    element('#expression').value = 'new expression';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(mocks.marshal).toHaveBeenLastCalledWith({ type: 'expression' }, 'mongo-json');
+    });
+
+    const parseCallCountBeforeStaleToken = mocks.parse.mock.calls.length;
+    const marshalCallCountBeforeStaleToken = mocks.marshal.mock.calls.length;
+    resolveOldTokenization?.(['stale token']);
+    for (let index = 0; index < 10; index += 1) {
+      await Promise.resolve();
+    }
+    expect(element('#tokens').textContent).toContain('token');
+    expect(element('#tokens').textContent).not.toContain('stale token');
+    expect(mocks.parse).toHaveBeenCalledTimes(parseCallCountBeforeStaleToken);
+    expect(mocks.marshal).toHaveBeenCalledTimes(marshalCallCountBeforeStaleToken);
+
+    const oldParse = deferred<unknown>();
+    mocks.parse.mockReturnValueOnce(oldParse.promise);
+    element('#expression').value = 'old parse';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => expect(mocks.parse).toHaveBeenCalled());
+    element('#expression').value = 'new parse';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}');
+    });
+
+    const marshalCallCount = mocks.marshal.mock.calls.length;
+    oldParse.resolve({ type: 'stale parse' });
+    for (let index = 0; index < 10; index += 1) {
+      await Promise.resolve();
+    }
+    expect(element('#ast').textContent).not.toContain('stale parse');
+    expect(mocks.marshal).toHaveBeenCalledTimes(marshalCallCount);
+  });
+
+  test('clears marshaled output while a refresh is pending', async () => {
+    await loadRenderer();
+    element('#expression').value = 'age eq 21';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}');
+    });
+
+    const oldTokenization = deferred<unknown>();
+    mocks.tokenize.mockReturnValueOnce(oldTokenization.promise);
+    element('#expression').value = 'pending expression';
+    await element('#expression').dispatch('input');
+    expect(element('#marshaled-output').textContent).toBe('');
+
+    oldTokenization.resolve(['pending token']);
+    await vi.waitFor(() => {
+      expect(element('#tokens').textContent).toContain('pending token');
+    });
+  });
+
+  test('ignores stale parse results', async () => {
+    await loadRenderer();
+    const oldParse = deferred<unknown>();
+    mocks.parse.mockReturnValueOnce(oldParse.promise);
+
+    element('#expression').value = 'old expression';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => expect(mocks.parse).toHaveBeenCalled());
+
+    element('#expression').value = 'new expression';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}');
+    });
+
+    const marshalCallCount = mocks.marshal.mock.calls.length;
+    oldParse.resolve({ type: 'stale-expression' });
+    for (let index = 0; index < 10; index += 1) {
+      await Promise.resolve();
+    }
+    expect(element('#ast').textContent).not.toContain('stale-expression');
+    expect(mocks.marshal).toHaveBeenCalledTimes(marshalCallCount);
+    expect(mocks.marshal).not.toHaveBeenCalledWith({ type: 'stale-expression' }, 'mongo-json');
+    expect(element('#ast').textContent).not.toContain('stale-expression');
+  });
+
+  test('ignores stale marshal results', async () => {
+    await loadRenderer();
+    const oldMarshal = deferred<unknown>();
+    mocks.marshal.mockReturnValueOnce(oldMarshal.promise);
+
+    element('#expression').value = 'old expression';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => expect(mocks.marshal).toHaveBeenCalled());
+
+    element('#expression').value = 'new expression';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}');
+    });
+
+    oldMarshal.resolve('STALE MARSHAL RESULT');
+    for (let index = 0; index < 10; index += 1) {
+      await Promise.resolve();
+    }
+    expect(element('#marshaled-output').textContent).toBe('{\n  "name": "Ada"\n}');
+  });
+
+  test('serializes null marshaler output', async () => {
+    await loadRenderer();
+    mocks.marshal.mockResolvedValueOnce(null);
+    element('#expression').value = 'age eq 21';
+    await element('#expression').dispatch('input');
+    await vi.waitFor(() => {
+      expect(element('#marshaled-output').textContent).toBe('null');
+    });
   });
 
   test('copies and saves the expression and handles loaded data and schemas', async () => {

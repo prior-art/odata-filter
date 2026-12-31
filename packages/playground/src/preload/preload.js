@@ -9,4 +9,5 @@ contextBridge.exposeInMainWorld('playgroundApi', {
 contextBridge.exposeInMainWorld('odataApi', {
   parse: (tokens) => ipcRenderer.invoke('odata:parse', tokens),
   tokenize: (filter) => ipcRenderer.invoke('odata:tokenize', filter),
+  marshal: (ast, format) => ipcRenderer.invoke('odata:marshal', ast, format),
 });

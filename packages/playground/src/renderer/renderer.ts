@@ -25,7 +25,10 @@ let schema = exampleSchema;
 const expression = document.querySelector<HTMLTextAreaElement>('#expression')!;
 const tokens = document.querySelector<HTMLElement>('#tokens')!;
 const ast = document.querySelector<HTMLElement>('#ast')!;
+const marshaledOutput = document.querySelector<HTMLElement>('#marshaled-output')!;
+const marshalerFormat = document.querySelector<HTMLSelectElement>('#marshaler-format')!;
 const validationStatus = document.querySelector<HTMLElement>('#validation-status')!;
+let refreshId = Symbol();
 
 const addComparisonButtons = (): void => {
   const container = document.querySelector<HTMLElement>('#comparison-buttons')!;
@@ -42,6 +45,18 @@ const addComparisonButtons = (): void => {
 const astText = (value: unknown): string =>
   JSON.stringify(value, null, 2);
 
+const marshaledText = (value: unknown, format: MarshalerFormat): string => {
+  if (typeof value === 'object' && value !== null && 'error' in value) {
+    return `Error: ${String(value.error)}`;
+  }
+
+  if (format === 'sql') {
+    return String(value);
+  }
+
+  return JSON.stringify(value, null, 2);
+};
+
 const commit = (next: BuilderState): void => {
   state = next;
   history = [...history, state];
@@ -50,29 +65,47 @@ const commit = (next: BuilderState): void => {
 };
 
 const refresh = async (): Promise<void> => {
+  refreshId = Symbol();
+  const currentRefreshId = refreshId;
   const text = expression.value.trim();
 
   if (!text) {
     tokens.textContent = '';
     ast.textContent = '';
+    marshaledOutput.textContent = '';
     validationStatus.textContent = 'Valid';
     validationStatus.classList.remove('error');
     return;
   }
 
-    const tokenList = await window.odataApi.tokenize(text);
-    const parsed = await window.odataApi.parse(tokenList);
-    tokens.textContent = astText(tokenList);
-    ast.textContent = astText(parsed);
+  marshaledOutput.textContent = '';
+  const tokenList = await window.odataApi.tokenize(text);
+  if (currentRefreshId !== refreshId) {
+    return;
+  }
+  const parsed = await window.odataApi.parse(tokenList);
+  if (currentRefreshId !== refreshId) {
+    return;
+  }
+  tokens.textContent = astText(tokenList);
+  ast.textContent = astText(parsed);
 
-    if (tokenList.error || parsed.error) {
-      validationStatus.textContent = 'Invalid';
-      validationStatus.classList.add('error');
-      return;
-    }
+  if (tokenList.error || parsed.error) {
+    marshaledOutput.textContent = '';
+    validationStatus.textContent = 'Invalid';
+    validationStatus.classList.add('error');
+    return;
+  }
 
-    validationStatus.textContent = 'Valid';
-    validationStatus.classList.remove('error');
+  validationStatus.textContent = 'Valid';
+  validationStatus.classList.remove('error');
+
+  const format = marshalerFormat.value as MarshalerFormat;
+  const output = await window.odataApi.marshal(parsed, format);
+  if (currentRefreshId !== refreshId) {
+    return;
+  }
+  marshaledOutput.textContent = marshaledText(output, format);
 };
 
 addComparisonButtons();
@@ -82,6 +115,8 @@ expression.addEventListener('input', () => {
   history = [...history, state];
   refresh();
 });
+
+marshalerFormat.addEventListener('change', () => refresh());
 
 document.querySelector<HTMLButtonElement>('#add-field')!.addEventListener('click', () => {
   const field = document.querySelector<HTMLInputElement>('#field')!.value.trim();
