@@ -24,7 +24,9 @@ npm run dev --workspace=packages/playground
 ```
 
 Use the field, comparison, logical, function, literal, and structure buttons to compose a filter.
-The expression, tokens, AST, and JSON Schema validation update live.
+The expression, tokens, AST, and JSON Schema validation update live. Choose **MongoDB query JSON**
+or **SQL WHERE** in the Marshaled output panel to see the selected representation for a valid
+expression.
 
 The app includes an example schema, supports loading another JSON schema, and can save or load a
 playground JSON document containing both the expression and schema. Use **Copy** to place the

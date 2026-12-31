@@ -1,4 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron';
+import type { Node } from '@odata-filter/core';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -71,6 +72,23 @@ ipcMain.handle('odata:tokenize', async (_event, filter: string) => {
   try {
     const { tokenize } = await import('@odata-filter/core');
     return tokenize(filter);
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+});
+
+ipcMain.handle('odata:marshal', async (_event, ast: Node, format: MarshalerFormat) => {
+  try {
+    const { toMongoJson, toSqlWhere } = await import('@odata-filter/marshalers');
+
+    switch (format) {
+      case 'mongo-json':
+        return toMongoJson(ast);
+      case 'sql':
+        return toSqlWhere(ast);
+      default:
+        return { error: `Unsupported marshaler format: ${format}` };
+    }
   } catch (error) {
     return { error: (error as Error).message };
   }

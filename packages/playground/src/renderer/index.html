@@ -108,6 +108,18 @@
             </section>
           </div>
 
+          <section class="panel output-panel">
+            <div class="panel-heading">
+              <h2>Marshaled output</h2>
+              <label for="marshaler-format">Format</label>
+              <select id="marshaler-format">
+                <option value="mongo-json">MongoDB query JSON</option>
+                <option value="sql">SQL WHERE</option>
+              </select>
+            </div>
+            <pre id="marshaled-output"></pre>
+          </section>
+
           <section class="panel validation-panel">
             <h2>Validation</h2>
             <p id="validation-status">Valid</p>
