@@ -64,6 +64,8 @@ npm run lint
 just lint
 ```
 
+Linting uses Oxlint with the shared repository configuration in `.oxlintrc.json`.
+
 ## Code Contributions
 
 1. Create a branch from `main` using the pattern `<type>/issues-<number>`

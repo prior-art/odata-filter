@@ -1,7 +1,6 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron';
 import type { Node } from '@odata-filter/core';
 import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const isDevelopment = !app.isPackaged;

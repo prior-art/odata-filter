@@ -8,7 +8,7 @@ import { ParserException } from './exceptions';
 
 const defaultParser: Parser = {
   pos: 0,
-  tokens: [],
+  tokens: Array(),
   getCurrentToken: function () {
     if (this.pos >= this.tokens.length) {
       throw new ParserException('Token range exceeded.');

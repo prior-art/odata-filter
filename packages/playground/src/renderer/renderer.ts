@@ -5,7 +5,6 @@ import {
   replaceBuilderState,
   serializeBuilder,
   type BuilderState,
-  type Fragment,
   type FragmentType,
 } from '../builder/model';
 import './style.css';

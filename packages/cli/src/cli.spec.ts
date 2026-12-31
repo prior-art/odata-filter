@@ -13,12 +13,6 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-const schema = {
-  country: {
-    type: 'string',
-  },
-};
-
 describe('cli', () => {
   const astStub = {
     type: 'comparison_operator',
@@ -112,7 +106,7 @@ describe('cli', () => {
     }
 
     const program = createCommand().exitOverride()
-    const result = await program.parseAsync(['', '', "price lt 10", '-r', 'wasm']);
+    await program.parseAsync(['', '', "price lt 10", '-r', 'wasm']);
 
     expect(console.log).toHaveBeenCalledWith(
       'AST',
@@ -160,7 +154,7 @@ describe('cli', () => {
       }
     }
     const program = createCommand().exitOverride()
-    const result = await program.parseAsync(['', '', "price lt 10", '-f', 'json']);
+    await program.parseAsync(['', '', "price lt 10", '-f', 'json']);
 
     expect(console.log).toHaveBeenCalledWith(
       'JSON',

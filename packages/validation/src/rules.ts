@@ -40,7 +40,7 @@ export const assertValidItemsType = (
   comparison: Comparison,
 ): void => {
   const fieldName = resolveFieldName(comparison);
-  const { type, value } = comparison.right;
+  const { value } = comparison.right;
   const schemaField = schema[fieldName];
 
   if (
@@ -83,20 +83,19 @@ export const assertValidItemsConst = (
   const { value } = comparison.right;
   const schemaField = schema[fieldName];
 
-  if (
-    'items' in schemaField &&
-    Array.isArray(value)
-  ) {
-    value.forEach((item) => {
-      if ('const' in schemaField.items) {
-        const invalidConst = schemaField.items.const !== item;
-        if (invalidConst) {
-          throw new ValidationException(
-            `Field ${fieldName} value must equal ${schemaField.items.const}`,
-          );
+  if ('items' in schemaField) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if ('const' in schemaField.items) {
+          const invalidConst = schemaField.items.const !== item;
+          if (invalidConst) {
+            throw new ValidationException(
+              `Field ${fieldName} value must equal ${schemaField.items.const}`,
+            );
+          }
         }
-      }
-    });
+      });
+    }
   }
 };
 
@@ -125,21 +124,20 @@ export const assertValidItemsEnum = (
   const { value } = comparison.right;
   const schemaField = schema[fieldName];
 
-  if (
-    'items' in schemaField &&
-    Array.isArray(value)
-  ) {
-    value.forEach((item) => {
-      if ('enum' in schemaField.items) {
-        const invalidEnum = !(
-          schemaField.items.enum as Array<string | number>
-        ).includes(item);
-        if (invalidEnum) {
-          throw new ValidationException(
-            `Field ${fieldName} value must equal ${schemaField.items.enum}`,
-          );
+  if ('items' in schemaField) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if ('enum' in schemaField.items) {
+          const invalidEnum = !(
+            schemaField.items.enum as Array<string | number>
+          ).includes(item);
+          if (invalidEnum) {
+            throw new ValidationException(
+              `Field ${fieldName} value must equal ${schemaField.items.enum}`,
+            );
+          }
         }
-      }
-    });
+      });
+    }
   }
 };
