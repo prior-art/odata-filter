@@ -28,7 +28,7 @@
     "dependency-cruiser": "^18.7.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-markdownlint": "^0.10.1",
+    "eslint-plugin-markdownlint": "^1.0.0",
     "eslint-plugin-package-json": "^1.6.0",
     "eslint-plugin-prettier": "^5.5.5",
     "jsonc-eslint-parser": "^3.1.0",
